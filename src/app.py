@@ -41,6 +41,15 @@ activities = {
     }
 }
 
+# In-memory country/region to cities directory
+cities_by_country_or_region = {
+    "united states": ["New York", "Los Angeles", "Chicago"],
+    "canada": ["Toronto", "Vancouver", "Montreal"],
+    "brazil": ["São Paulo", "Rio de Janeiro", "Brasília"],
+    "europe": ["Paris", "Berlin", "Madrid"],
+    "asia": ["Tokyo", "Seoul", "Bangkok"]
+}
+
 
 @app.get("/")
 def root():
@@ -50,6 +59,19 @@ def root():
 @app.get("/activities")
 def get_activities():
     return activities
+
+
+@app.get("/countries/{country_or_region}/cities")
+@app.get("/regions/{country_or_region}/cities")
+def get_cities_by_country_or_region(country_or_region: str):
+    lookup_key = country_or_region.strip().lower()
+    if lookup_key not in cities_by_country_or_region:
+        raise HTTPException(status_code=404, detail="Country or region not found")
+
+    return {
+        "country_or_region": country_or_region,
+        "cities": cities_by_country_or_region[lookup_key]
+    }
 
 
 @app.post("/activities/{activity_name}/signup")
